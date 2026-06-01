@@ -37,6 +37,13 @@
         </select>
       </div>
 
+      <div class="select-box">
+        <select [(ngModel)]="selectedOwner" (change)="applyFilters()" class="form-control">
+          <option value="">Todos los Responsables</option>
+          <option *ngFor="let o of owners" [value]="o">{{ o }}</option>
+        </select>
+      </div>
+
       <button class="btn btn-secondary" (click)="clearFilters()">
         <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar
       </button>

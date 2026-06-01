@@ -3,77 +3,93 @@ import { PrismaClient, OpportunityStage, OpportunityPriority } from '@prisma/cli
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding database...');
+  console.log('🌱 Seeding database with exact CRM evaluation seeds...');
+
+  // Limpiar base de datos para evitar duplicados en desarrollo
+  await prisma.opportunity.deleteMany();
+  await prisma.aiLog.deleteMany();
 
   const opportunities = [
     {
-      companyName: 'Acme Corp',
-      contactName: 'Juan García',
-      contactEmail: 'juan@acme.com',
-      opportunityName: 'Implementación CRM',
-      description: 'Cliente interesado en solución CRM empresarial',
-      estimatedValue: 50000,
+      companyName: 'Banco Andino',
+      contactName: 'Laura Pérez',
+      contactEmail: 'laura.perez@bancoandino.com',
+      opportunityName: 'Asistente IA para atención interna',
+      description: 'Implementación de un asistente de IA para consultas internas sobre políticas, procesos y documentos.',
+      estimatedValue: 85000,
+      currency: 'USD',
+      stage: OpportunityStage.DIAGNOSTICO,
+      priority: OpportunityPriority.ALTA,
+      probability: 65,
+      owner: 'LABS IA',
+      nextFollowUpDate: new Date('2026-06-05T00:00:00Z'),
+      lastInteractionSummary: 'Cliente solicitó revisar alcance técnico y modelo de seguridad.',
+      aiRecommendation: 'Priorizar levantamiento de restricciones de datos y arquitectura cloud/local.'
+    },
+    {
+      companyName: 'Retail Nova',
+      contactName: 'Carlos Ríos',
+      contactEmail: 'carlos.rios@retailnova.com',
+      opportunityName: 'Automatización de seguimiento comercial con IA',
+      description: 'Sistema para registrar oportunidades, generar recordatorios y sugerir acciones comerciales.',
+      estimatedValue: 42000,
+      currency: 'USD',
+      stage: OpportunityStage.PROPUESTA_ENVIADA,
+      priority: OpportunityPriority.MEDIA,
+      probability: 55,
+      owner: 'LABS IA',
+      nextFollowUpDate: new Date('2026-06-10T00:00:00Z'),
+      lastInteractionSummary: 'Se envió propuesta inicial y se espera feedback del área de innovación.',
+      aiRecommendation: 'Enviar caso de uso comparable y reforzar beneficios de eficiencia.'
+    },
+    {
+      companyName: 'Minería Horizonte',
+      contactName: 'Patricia Gómez',
+      contactEmail: 'patricia.gomez@mhorizonte.com',
+      opportunityName: 'Modelo predictivo de mantenimiento',
+      description: 'Proyecto de IA para predecir fallas de maquinaria crítica utilizando datos históricos.',
+      estimatedValue: 120000,
       currency: 'USD',
       stage: OpportunityStage.NEGOCIACION,
       priority: OpportunityPriority.CRITICA,
-      probability: 85,
-      owner: 'Carlos López',
-      lastInteractionSummary: 'Cliente pidió propuesta actualizada con descuentos',
+      probability: 80,
+      owner: 'Sebastián Saavedra',
+      nextFollowUpDate: new Date('2026-06-02T00:00:00Z'),
+      lastInteractionSummary: 'Cliente validó alcance técnico y solicitó propuesta económica final.',
+      aiRecommendation: 'Acelerar cierre comercial y preparar plan de implementación inicial.'
     },
     {
-      companyName: 'TechStart Inc',
-      contactName: 'María Rodríguez',
-      contactEmail: 'maria@techstart.com',
-      opportunityName: 'Integración API',
-      description: 'Startup necesita integración de APIs',
-      estimatedValue: 15000,
-      currency: 'USD',
-      stage: OpportunityStage.PROPUESTA_ENVIADA,
-      priority: OpportunityPriority.ALTA,
-      probability: 65,
-      owner: 'Ana Martínez',
-      lastInteractionSummary: 'Enviada propuesta, esperando feedback',
-    },
-    {
-      companyName: 'Global Industries',
-      contactName: 'Roberto Sánchez',
-      contactEmail: 'roberto@global.com',
-      opportunityName: 'Consultoría Digital',
-      description: 'Proyecto de transformación digital',
-      estimatedValue: 120000,
-      currency: 'USD',
-      stage: OpportunityStage.DIAGNOSTICO,
-      priority: OpportunityPriority.CRITICA,
-      probability: 40,
-      owner: 'Carlos López',
-      lastInteractionSummary: 'Reunion inicial completada, presentar diagnóstico la próxima semana',
-    },
-    {
-      companyName: 'LocalBiz Ltd',
-      contactName: 'Sofia Pérez',
-      contactEmail: 'sofia@localbiz.com',
-      opportunityName: 'E-commerce Platform',
-      description: 'Plataforma de comercio electrónico',
-      estimatedValue: 35000,
+      companyName: 'Salud Integral',
+      contactName: 'Andrés Molina',
+      contactEmail: 'andres.molina@saludintegral.com',
+      opportunityName: 'Chatbot clínico interno',
+      description: 'Asistente conversacional para soporte interno del personal médico y administrativo.',
+      estimatedValue: 65000,
       currency: 'USD',
       stage: OpportunityStage.CONTACTADO,
-      priority: OpportunityPriority.MEDIA,
-      probability: 30,
-      owner: 'Ana Martínez',
+      priority: OpportunityPriority.ALTA,
+      probability: 40,
+      owner: 'LABS IA',
+      nextFollowUpDate: new Date('2026-06-07T00:00:00Z'),
+      lastInteractionSummary: 'Cliente interesado en capacidades de seguridad y compliance.',
+      aiRecommendation: 'Enviar arquitectura híbrida y enfoque de protección de datos.'
     },
     {
-      companyName: 'Enterprise Solutions',
-      contactName: 'David Torres',
-      contactEmail: 'david@enterprise.com',
-      opportunityName: 'Migración a Cloud',
-      description: 'Migración de infraestructura a cloud',
-      estimatedValue: 200000,
+      companyName: 'Logística Global',
+      contactName: 'María Fernández',
+      contactEmail: 'maria.fernandez@logisticaglobal.com',
+      opportunityName: 'Optimización logística con IA',
+      description: 'Sistema de análisis y recomendación de rutas utilizando modelos de optimización.',
+      estimatedValue: 98000,
       currency: 'USD',
       stage: OpportunityStage.LEAD_NUEVO,
-      priority: OpportunityPriority.ALTA,
-      probability: 15,
-      owner: 'Carlos López',
-    },
+      priority: OpportunityPriority.MEDIA,
+      probability: 25,
+      owner: 'Carlos Bermúdez',
+      nextFollowUpDate: new Date('2026-06-12T00:00:00Z'),
+      lastInteractionSummary: 'Se realizó reunión inicial con el área de operaciones.',
+      aiRecommendation: 'Profundizar en requerimientos de integración y fuentes de datos disponibles.'
+    }
   ];
 
   for (const opp of opportunities) {
@@ -82,7 +98,7 @@ async function main() {
     });
   }
 
-  console.log('✅ Database seeded with 5 opportunities');
+  console.log('✅ Database seeded with 5 evaluation opportunities');
 }
 
 main()

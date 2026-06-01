@@ -20,6 +20,7 @@ export class OpportunityListComponent implements OnInit {
   searchTerm = '';
   selectedStage = '';
   selectedPriority = '';
+  selectedOwner = '';
   
   // Ordenación
   sortField: keyof Opportunity = 'createdAt';
@@ -38,6 +39,7 @@ export class OpportunityListComponent implements OnInit {
   ];
 
   priorities: OpportunityPriority[] = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'];
+  owners: string[] = [];
 
   constructor(private oppService: OpportunityService) {}
 
@@ -50,6 +52,7 @@ export class OpportunityListComponent implements OnInit {
     this.oppService.getAll(0, 200).subscribe({
       next: (res) => {
         this.opportunities = res.data;
+        this.extractOwners();
         this.applyFilters();
         this.isLoading = false;
       },
@@ -58,6 +61,16 @@ export class OpportunityListComponent implements OnInit {
         this.isLoading = false;
       }
     });
+  }
+
+  extractOwners() {
+    this.owners = Array.from(
+      new Set(
+        this.opportunities
+          .map(o => o.owner)
+          .filter((o): o is string => typeof o === 'string' && o.trim() !== '')
+      )
+    ).sort();
   }
 
   applyFilters() {
@@ -69,8 +82,9 @@ export class OpportunityListComponent implements OnInit {
       
       const matchesStage = this.selectedStage ? opp.stage === this.selectedStage : true;
       const matchesPriority = this.selectedPriority ? opp.priority === this.selectedPriority : true;
+      const matchesOwner = this.selectedOwner ? opp.owner === this.selectedOwner : true;
 
-      return matchesSearch && matchesStage && matchesPriority;
+      return matchesSearch && matchesStage && matchesPriority && matchesOwner;
     });
 
     this.sortData();
@@ -109,6 +123,7 @@ export class OpportunityListComponent implements OnInit {
     this.searchTerm = '';
     this.selectedStage = '';
     this.selectedPriority = '';
+    this.selectedOwner = '';
     this.applyFilters();
   }
 
