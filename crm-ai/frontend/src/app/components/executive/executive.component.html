@@ -1,0 +1,157 @@
+<div class="executive-container">
+  <header class="page-header">
+    <div class="title-area">
+      <h1 class="page-title"><i class="fa-solid fa-award glow-icon"></i> Dashboard Ejecutivo</h1>
+      <p class="page-subtitle">Métricas clave e indicadores de rendimiento de ventas para la gerencia.</p>
+    </div>
+    <div class="action-area">
+      <button class="btn btn-secondary" (click)="loadExecutiveData()">
+        <i class="fa-solid fa-arrows-rotate"></i> Actualizar Reportes
+      </button>
+    </div>
+  </header>
+
+  <!-- Loader -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Consolidando métricas e informes de ventas...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- Grid de KPIs Ejecutivos -->
+    <div class="kpi-grid">
+      <div class="kpi-card purple-glow">
+        <span class="card-glow-bg"></span>
+        <div class="kpi-card-inner">
+          <span class="kpi-label">Pipeline Activo</span>
+          <h2 class="kpi-value">${{ pipelineValue | number:'1.0-0' }} USD</h2>
+          <span class="kpi-subtext"><i class="fa-solid fa-arrow-trend-up text-primary"></i> Total de tratos en curso</span>
+        </div>
+      </div>
+
+      <div class="kpi-card magenta-glow">
+        <span class="card-glow-bg"></span>
+        <div class="kpi-card-inner">
+          <span class="kpi-label">Tasa de Conversión (Won)</span>
+          <h2 class="kpi-value">{{ conversionRate }}%</h2>
+          <span class="kpi-subtext"><i class="fa-solid fa-bullseye text-accent"></i> Oportunidades ganadas del total</span>
+        </div>
+      </div>
+
+      <div class="kpi-card green-glow">
+        <span class="card-glow-bg"></span>
+        <div class="kpi-card-inner">
+          <span class="kpi-label">Win Rate (Tratos Cerrados)</span>
+          <h2 class="kpi-value">{{ winRate }}%</h2>
+          <span class="kpi-subtext"><i class="fa-solid fa-trophy green-text"></i> Efectividad en cierre</span>
+        </div>
+      </div>
+
+      <div class="kpi-card gold-glow">
+        <span class="card-glow-bg"></span>
+        <div class="kpi-card-inner">
+          <span class="kpi-label">Tamaño Promedio de Trato</span>
+          <h2 class="kpi-value">${{ averageDealSize | number:'1.0-0' }} USD</h2>
+          <span class="kpi-subtext"><i class="fa-solid fa-calculator gold-text"></i> Ticket medio actual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gráfico del Embudo de Ventas (Funnel) -->
+    <section class="funnel-section">
+      <div class="panel-header">
+        <h2><i class="fa-solid fa-filter"></i> Análisis del Funnel Comercial (Volumen por Etapa)</h2>
+        <span class="badge badge-lead_nuevo">Distribución Financiera</span>
+      </div>
+      <div class="funnel-body">
+        <div class="funnel-chart">
+          <div class="funnel-row" *ngFor="let metric of stageMetrics">
+            <div class="stage-info">
+              <span class="stage-name">{{ metric.label }}</span>
+              <span class="stage-count">({{ metric.count }} tratos)</span>
+            </div>
+            <div class="funnel-bar-container">
+              <div 
+                class="funnel-bar" 
+                [style.width.%]="metric.percentage"
+                [style.background]="'var(' + metric.colorVar + ')'">
+                <span class="funnel-bar-val" *ngIf="metric.value > 0">${{ metric.value | number:'1.0-0' }} USD</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Detalles del Pipeline: Alertas y Seguimientos -->
+    <div class="details-grid">
+      <!-- Oportunidades Críticas Activas -->
+      <section class="detail-card">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-triangle-exclamation text-danger"></i> Monitoreo de Riesgos: Oportunidades Críticas</h3>
+          <span class="badge badge-danger">{{ criticalOpportunities.length }}</span>
+        </div>
+        <div class="table-wrapper">
+          <div class="empty-state" *ngIf="criticalOpportunities.length === 0">
+            <i class="fa-solid fa-shield-halved text-muted"></i>
+            <p>No hay alertas críticas en el pipeline.</p>
+          </div>
+          <table class="dashboard-table" *ngIf="criticalOpportunities.length > 0">
+            <thead>
+              <tr>
+                <th>Oportunidad</th>
+                <th>Cliente</th>
+                <th>Monto</th>
+                <th>Probabilidad</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let opp of criticalOpportunities" [routerLink]="['/opportunities/detail', opp.id]">
+                <td class="bold-cell">{{ opp.opportunityName }}</td>
+                <td>{{ opp.companyName }}</td>
+                <td class="value-cell">${{ opp.estimatedValue | number:'1.0-0' }}</td>
+                <td>
+                  <span class="badge priority-critica">{{ opp.probability }}%</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Agenda de Cierres Próximos (14 días) -->
+      <section class="detail-card">
+        <div class="panel-header">
+          <h3><i class="fa-solid fa-calendar-week text-primary"></i> Próximos Seguimientos (14 Días)</h3>
+          <span class="badge badge-lead_nuevo">{{ upcomingFollowUps.length }}</span>
+        </div>
+        <div class="table-wrapper">
+          <div class="empty-state" *ngIf="upcomingFollowUps.length === 0">
+            <i class="fa-solid fa-calendar-check text-muted"></i>
+            <p>No hay seguimientos agendados para las próximas dos semanas.</p>
+          </div>
+          <table class="dashboard-table" *ngIf="upcomingFollowUps.length > 0">
+            <thead>
+              <tr>
+                <th>Oportunidad</th>
+                <th>Fecha</th>
+                <th>Responsable</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let opp of upcomingFollowUps" [routerLink]="['/opportunities/detail', opp.id]">
+                <td class="bold-cell">{{ opp.opportunityName }}</td>
+                <td>{{ opp.nextFollowUpDate | date:'dd MMM yyyy' }}</td>
+                <td>{{ opp.owner || 'Sin asignar' }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getStageClass(opp.stage)">{{ getStageLabel(opp.stage) }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>

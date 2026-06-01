@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OpportunityStage {
+  LEAD_NUEVO
+  CONTACTADO
+  DIAGNOSTICO
+  PROPUESTA_ENVIADA
+  NEGOCIACION
+  GANADO
+  PERDIDO
+}
+
+enum OpportunityPriority {
+  BAJA
+  MEDIA
+  ALTA
+  CRITICA
+}
+
+model Opportunity {
+  id                    String                @id @default(cuid())
+  companyName           String                @db.VarChar(255)
+  contactName           String                @db.VarChar(255)
+  contactEmail          String                @db.VarChar(255)
+  opportunityName       String                @db.VarChar(255)
+  description           String?               @db.Text
+  estimatedValue        Decimal               @db.Decimal(12, 2)
+  currency              String                @default("USD") @db.VarChar(3)
+  stage                 OpportunityStage      @default(LEAD_NUEVO)
+  priority              OpportunityPriority   @default(MEDIA)
+  probability           Int                   @default(0) @db.SmallInt
+  owner                 String?               @db.VarChar(255)
+  nextFollowUpDate      DateTime?
+  lastInteractionSummary String?              @db.Text
+  aiRecommendation      String?               @db.Text
+  isActive              Boolean               @default(true)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+
+  @@index([stage])
+  @@index([priority])
+  @@index([isActive])
+  @@index([createdAt])
+  @@index([probability])
+}
+
+model HealthCheck {
+  id    String   @id @default(cuid())
+  createdAt DateTime @default(now())
+}
+
+model AiLog {
+  id              String   @id @default(cuid())
+  userMessage     String   @db.Text
+  aiResponse      String   @db.Text
+  toolsUsed       String[] @default([])
+  tokensUsed      Int      @default(0)
+  model           String   @default("gpt-4-turbo") @db.VarChar(50)
+  responseTimeMs  Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}

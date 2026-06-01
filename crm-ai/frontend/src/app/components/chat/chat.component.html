@@ -1,0 +1,162 @@
+<div class="chat-layout">
+  <!-- Panel Lateral Izquierdo: Historial de Consultas de Base de Datos -->
+  <aside class="history-sidebar">
+    <div class="sidebar-header">
+      <h3><i class="fa-solid fa-clock-rotate-left"></i> Historial AI (Base de Datos)</h3>
+      <button class="btn-clear" (click)="clearChat()" title="Limpiar conversación actual">
+        <i class="fa-solid fa-trash-can"></i>
+      </button>
+    </div>
+
+    <div class="history-list">
+      <div class="loader-logs" *ngIf="isLoadingLogs">
+        <div class="spinner-small"></div>
+        <p>Cargando historial...</p>
+      </div>
+
+      <div class="empty-logs" *ngIf="!isLoadingLogs && pastLogs.length === 0">
+        <p>No hay registros de consultas previas.</p>
+      </div>
+
+      <div 
+        class="history-item" 
+        *ngFor="let log of pastLogs" 
+        (click)="viewPastLog(log)"
+        [class.selected]="selectedPastLog?.id === log.id">
+        <div class="history-item-top">
+          <span class="log-time">{{ getFriendlyTime(log.createdAt) }}</span>
+          <span class="log-tokens" *ngIf="log.tokensUsed"><i class="fa-solid fa-microchip"></i> {{ log.tokensUsed }} tkn</span>
+        </div>
+        <p class="log-message">{{ log.userMessage }}</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Ventana Principal de Chat -->
+  <main class="chat-main">
+    <!-- Encabezado del Chat -->
+    <header class="chat-header">
+      <div class="chat-agent-info">
+        <div class="chat-avatar">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="agent-details">
+          <h2>Asistente Comercial IA</h2>
+          <p class="status-active"><span class="pulse-dot"></span> En línea &bull; OpenAI GPT-4 + Tool Calling</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Ventana de Mensajes -->
+    <div class="chat-window" #chatWindow>
+      <div class="message-wrapper" *ngFor="let msg of messages" [class.user-msg]="msg.role === 'user'" [class.assistant-msg]="msg.role === 'assistant'">
+        <div class="msg-avatar">
+          <i class="fa-solid" [class.fa-user]="msg.role === 'user'" [class.fa-robot]="msg.role === 'assistant'"></i>
+        </div>
+        <div class="msg-content-wrapper">
+          <div class="msg-bubble">
+            <p class="msg-text">{{ msg.content }}</p>
+          </div>
+          
+          <!-- Badges de Herramientas Usadas por OpenAI -->
+          <div class="msg-metadata" *ngIf="msg.toolsUsed && msg.toolsUsed.length > 0">
+            <div class="tools-container">
+              <span class="tool-tag" *ngFor="let tool of msg.toolsUsed">
+                <i class="fa-solid fa-gears"></i> IA ejecutó: <strong>{{ getToolLabel(tool) }}</strong>
+              </span>
+            </div>
+            <span class="performance-info" *ngIf="msg.responseTimeMs">
+              Respuesta en {{ (msg.responseTimeMs / 1000) | number:'1.1-2' }}s &bull; Modelo: {{ msg.model }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Burbuja de Carga ("Typing...") -->
+      <div class="message-wrapper assistant-msg typing-msg" *ngIf="isTyping">
+        <div class="msg-avatar">
+          <i class="fa-solid fa-robot"></i>
+        </div>
+        <div class="msg-bubble">
+          <div class="typing-loader">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sugerencias de Consultas -->
+    <div class="chat-suggestions" *ngIf="messages.length === 1 && !isTyping">
+      <button 
+        class="suggestion-btn" 
+        *ngFor="let prompt of suggestedPrompts" 
+        (click)="useSuggestedPrompt(prompt)">
+        {{ prompt }}
+      </button>
+    </div>
+
+    <!-- Barra de Input del Chat -->
+    <footer class="chat-input-bar">
+      <form (ngSubmit)="sendMessage()" class="chat-form">
+        <input 
+          type="text" 
+          name="message" 
+          placeholder="Hazme una pregunta sobre el pipeline, empresas o seguimientos..." 
+          [(ngModel)]="userInput" 
+          autocomplete="off"
+          [disabled]="isTyping" />
+        <button type="submit" class="btn btn-primary btn-send" [disabled]="!userInput.trim() || isTyping">
+          <i class="fa-solid fa-paper-plane"></i>
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <!-- Modal Detallado para Consultar Logs del Historial -->
+  <div class="modal-backdrop" *ngIf="selectedPastLog" (click)="closePastLogModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <h3>Detalle de Consulta Histórica</h3>
+        <button class="modal-close" (click)="closePastLogModal()">&times;</button>
+      </header>
+      <div class="modal-body">
+        <div class="log-detail-section">
+          <span class="detail-tag">Mensaje de Usuario</span>
+          <p class="detail-text user-query">{{ selectedPastLog.userMessage }}</p>
+        </div>
+        <div class="log-detail-section">
+          <span class="detail-tag">Respuesta del Asistente</span>
+          <p class="detail-text assistant-reply">{{ selectedPastLog.aiResponse }}</p>
+        </div>
+        <div class="log-detail-grid">
+          <div class="grid-cell">
+            <span class="cell-label">Fecha</span>
+            <span class="cell-val">{{ getFriendlyTime(selectedPastLog.createdAt) }}</span>
+          </div>
+          <div class="grid-cell">
+            <span class="cell-label">Tokens Usados</span>
+            <span class="cell-val">{{ selectedPastLog.tokensUsed || 'N/A' }}</span>
+          </div>
+          <div class="grid-cell">
+            <span class="cell-label">Latencia</span>
+            <span class="cell-val">{{ (selectedPastLog.responseTimeMs / 1000) | number:'1.1-2' }}s</span>
+          </div>
+          <div class="grid-cell">
+            <span class="cell-label">Modelo</span>
+            <span class="cell-val">{{ selectedPastLog.model }}</span>
+          </div>
+        </div>
+        <div class="log-detail-section" *ngIf="selectedPastLog.toolsUsed && selectedPastLog.toolsUsed.length > 0">
+          <span class="detail-tag">Herramientas Invocadas</span>
+          <div class="tools-container">
+            <span class="tool-tag" *ngFor="let tool of selectedPastLog.toolsUsed">
+              <i class="fa-solid fa-gears"></i> {{ getToolLabel(tool) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

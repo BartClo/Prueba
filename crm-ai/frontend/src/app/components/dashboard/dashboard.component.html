@@ -1,0 +1,128 @@
+<div class="dashboard-container">
+  <header class="page-header">
+    <div class="title-area">
+      <h1 class="page-title">Dashboard Comercial</h1>
+      <p class="page-subtitle">Monitoreo en tiempo real del pipeline de ventas.</p>
+    </div>
+    <div class="action-area">
+      <button class="btn btn-secondary" (click)="loadDashboardData()">
+        <i class="fa-solid fa-arrows-rotate"></i> Actualizar
+      </button>
+      <a routerLink="/opportunities/new" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Nueva Oportunidad
+      </a>
+    </div>
+  </header>
+
+  <!-- Spinner Cargando -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Cargando métricas del pipeline...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading">
+    <!-- Grid de Indicadores Principales (KPI Cards) -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon-box primary-glow">
+          <i class="fa-solid fa-sack-dollar"></i>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Valor del Pipeline</span>
+          <h3 class="kpi-value">${{ pipelineValue | number:'1.0-2' }} USD</h3>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box accent-glow">
+          <i class="fa-solid fa-briefcase"></i>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Oportunidades Activas</span>
+          <h3 class="kpi-value">{{ activeCount }}</h3>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box green-glow">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Ganado Cerrado</span>
+          <h3 class="kpi-value">${{ closedWonValue | number:'1.0-2' }} USD</h3>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon-box yellow-glow">
+          <i class="fa-solid fa-bullseye"></i>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Probabilidad Promedio</span>
+          <h3 class="kpi-value">{{ averageProbability }}%</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paneles Secundarios: Oportunidades Críticas y Seguimientos Próximos -->
+    <div class="dashboard-panels">
+      <!-- Oportunidades Críticas -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <i class="fa-solid fa-triangle-exclamation alert-color"></i> Oportunidades Críticas
+          </h2>
+          <span class="badge priority-critica">{{ criticalOpportunities.length }}</span>
+        </div>
+        <div class="panel-body">
+          <div class="empty-state" *ngIf="criticalOpportunities.length === 0">
+            <i class="fa-solid fa-check-double text-muted"></i>
+            <p>No hay alertas de criticidad en el pipeline.</p>
+          </div>
+          <div class="list-container" *ngIf="criticalOpportunities.length > 0">
+            <div class="list-item" *ngFor="let opp of criticalOpportunities" [routerLink]="['/opportunities/detail', opp.id]">
+              <div class="item-main">
+                <span class="item-name">{{ opp.opportunityName }}</span>
+                <span class="item-company text-secondary">{{ opp.companyName }}</span>
+              </div>
+              <div class="item-meta">
+                <span class="item-value">${{ opp.estimatedValue | number:'1.0-2' }}</span>
+                <span class="badge" [ngClass]="getPriorityClass(opp.priority)">{{ opp.priority }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Próximos Seguimientos -->
+      <section class="panel-card">
+        <div class="panel-header">
+          <h2 class="panel-title">
+            <i class="fa-solid fa-calendar-days text-primary"></i> Seguimientos Próximos (7 Días)
+          </h2>
+          <span class="badge badge-lead_nuevo">{{ upcomingFollowUps.length }}</span>
+        </div>
+        <div class="panel-body">
+          <div class="empty-state" *ngIf="upcomingFollowUps.length === 0">
+            <i class="fa-solid fa-hourglass-end text-muted"></i>
+            <p>No hay seguimientos agendados para esta semana.</p>
+          </div>
+          <div class="list-container" *ngIf="upcomingFollowUps.length > 0">
+            <div class="list-item" *ngFor="let opp of upcomingFollowUps" [routerLink]="['/opportunities/detail', opp.id]">
+              <div class="item-main">
+                <span class="item-name">{{ opp.opportunityName }}</span>
+                <span class="item-company text-secondary">{{ opp.companyName }}</span>
+              </div>
+              <div class="item-meta">
+                <span class="item-date text-secondary">
+                  <i class="fa-regular fa-clock"></i> {{ opp.nextFollowUpDate | date:'dd/MM/yyyy' }}
+                </span>
+                <span class="badge" [ngClass]="getStageClass(opp.stage)">{{ getStageLabel(opp.stage) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>

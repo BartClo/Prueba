@@ -1,0 +1,122 @@
+<div class="detail-container">
+  <!-- Loader -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Cargando detalles del registro...</p>
+  </div>
+
+  <ng-container *ngIf="!isLoading && opportunity">
+    <!-- Cabecera Detalle -->
+    <header class="detail-header">
+      <div class="title-area">
+        <a routerLink="/opportunities" class="back-link">
+          <i class="fa-solid fa-arrow-left"></i> Volver a la Lista
+        </a>
+        <h1 class="opp-title">{{ opportunity.opportunityName }}</h1>
+        <p class="company-sub">{{ opportunity.companyName }}</p>
+      </div>
+      
+      <div class="action-area">
+        <button class="btn btn-secondary" [routerLink]="['/opportunities/edit', opportunity.id]">
+          <i class="fa-regular fa-pen-to-square"></i> Editar
+        </button>
+        <button class="btn btn-danger" (click)="deleteOpportunity()">
+          <i class="fa-regular fa-trash-can"></i> Eliminar
+        </button>
+      </div>
+    </header>
+
+    <div class="detail-grid">
+      <!-- Ficha de Datos Técnicos -->
+      <section class="card-info main-details">
+        <h2 class="section-title"><i class="fa-solid fa-circle-info"></i> Información de la Oportunidad</h2>
+        
+        <div class="fields-grid">
+          <div class="field-item">
+            <span class="field-label">Contacto Principal</span>
+            <span class="field-value"><i class="fa-regular fa-user"></i> {{ opportunity.contactName }}</span>
+          </div>
+
+          <div class="field-item">
+            <span class="field-label">Correo Electrónico</span>
+            <span class="field-value"><i class="fa-regular fa-envelope"></i> {{ opportunity.contactEmail }}</span>
+          </div>
+
+          <div class="field-item">
+            <span class="field-label">Valor Estimado</span>
+            <span class="field-value bold-text">${{ opportunity.estimatedValue | number:'1.0-2' }} {{ opportunity.currency }}</span>
+          </div>
+
+          <div class="field-item">
+            <span class="field-label">Etapa Funnel</span>
+            <span class="field-value">
+              <span class="badge" [ngClass]="getStageClass(opportunity.stage)">{{ getStageLabel(opportunity.stage) }}</span>
+            </span>
+          </div>
+
+          <div class="field-item">
+            <span class="field-label">Prioridad Comercial</span>
+            <span class="field-value">
+              <span class="badge" [ngClass]="getPriorityClass(opportunity.priority)">{{ opportunity.priority }}</span>
+            </span>
+          </div>
+
+          <div class="field-item">
+            <span class="field-label">Probabilidad de Cierre</span>
+            <span class="field-value">{{ opportunity.probability }}%</span>
+          </div>
+
+          <div class="field-item" *ngIf="opportunity.nextFollowUpDate">
+            <span class="field-label">Próximo Seguimiento</span>
+            <span class="field-value"><i class="fa-regular fa-calendar"></i> {{ opportunity.nextFollowUpDate | date:'dd/MM/yyyy' }}</span>
+          </div>
+
+          <div class="field-item" *ngIf="opportunity.owner">
+            <span class="field-label">Responsable</span>
+            <span class="field-value"><i class="fa-solid fa-user-tag"></i> {{ opportunity.owner }}</span>
+          </div>
+        </div>
+
+        <div class="text-block" *ngIf="opportunity.description">
+          <h3 class="block-subtitle">Descripción</h3>
+          <p class="block-text">{{ opportunity.description }}</p>
+        </div>
+
+        <div class="text-block" *ngIf="opportunity.lastInteractionSummary">
+          <h3 class="block-subtitle">Último Contacto / Interacción</h3>
+          <p class="block-text">{{ opportunity.lastInteractionSummary }}</p>
+        </div>
+      </section>
+
+      <!-- Panel del Asistente de IA -->
+      <section class="card-info ai-panel">
+        <div class="ai-header">
+          <h2 class="section-title"><i class="fa-solid fa-brain glow-text"></i> Asistente IA Comercial</h2>
+          <button class="btn btn-primary" (click)="analyzeWithAI()" [disabled]="isAnalyzing">
+            <i class="fa-solid" [class.fa-arrows-spin]="isAnalyzing" [class.fa-rotate]="isAnalyzing" [class.fa-wand-magic-sparkles]="!isAnalyzing"></i>
+            {{ isAnalyzing ? 'Analizando...' : 'Generar Análisis' }}
+          </button>
+        </div>
+
+        <div class="ai-body">
+          <div class="ai-empty" *ngIf="!opportunity.aiRecommendation && !isAnalyzing">
+            <i class="fa-solid fa-robot"></i>
+            <p>Haz clic en "Generar Análisis" para que el modelo de IA evalúe la salud comercial de esta oportunidad, recomiende siguientes pasos y calcule riesgos del negocio.</p>
+          </div>
+
+          <div class="ai-loader" *ngIf="isAnalyzing">
+            <div class="spinner"></div>
+            <p>El Asistente está consultando la API y el historial comercial de la oportunidad...</p>
+          </div>
+
+          <div class="ai-response-box" *ngIf="opportunity.aiRecommendation && !isAnalyzing">
+            <div class="ai-meta-tag"><i class="fa-solid fa-bolt"></i> Análisis Estratégico Generado</div>
+            <div class="ai-markdown-content">
+              {{ opportunity.aiRecommendation }}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </ng-container>
+</div>

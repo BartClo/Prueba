@@ -1,0 +1,105 @@
+<div class="list-view-container">
+  <header class="page-header">
+    <div class="title-area">
+      <h1 class="page-title">Oportunidades Comerciales</h1>
+      <p class="page-subtitle">Gestiona tu funnel de ventas y pipeline.</p>
+    </div>
+    <div class="action-area">
+      <a routerLink="/opportunities/new" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Nueva Oportunidad
+      </a>
+    </div>
+  </header>
+
+  <!-- Filtros -->
+  <section class="filters-card">
+    <div class="filter-group">
+      <div class="search-input-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input 
+          type="text" 
+          placeholder="Buscar por oportunidad, empresa o contacto..." 
+          [(ngModel)]="searchTerm" 
+          (ngModelChange)="applyFilters()" />
+      </div>
+      
+      <div class="select-box">
+        <select [(ngModel)]="selectedStage" (change)="applyFilters()" class="form-control">
+          <option value="">Todos los Estados</option>
+          <option *ngFor="let s of stages" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+
+      <div class="select-box">
+        <select [(ngModel)]="selectedPriority" (change)="applyFilters()" class="form-control">
+          <option value="">Todas las Prioridades</option>
+          <option *ngFor="let p of priorities" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+
+      <button class="btn btn-secondary" (click)="clearFilters()">
+        <i class="fa-solid fa-filter-circle-xmark"></i> Limpiar
+      </button>
+    </div>
+  </section>
+
+  <!-- Loader -->
+  <div class="loader-container" *ngIf="isLoading">
+    <div class="spinner"></div>
+    <p>Cargando pipeline...</p>
+  </div>
+
+  <!-- Tabla -->
+  <div class="table-container" *ngIf="!isLoading">
+    <div class="empty-state" *ngIf="filteredOpportunities.length === 0">
+      <i class="fa-solid fa-folder-open text-muted"></i>
+      <p>No se encontraron oportunidades con los filtros seleccionados.</p>
+    </div>
+
+    <table class="premium-table" *ngIf="filteredOpportunities.length > 0">
+      <thead>
+        <tr>
+          <th (click)="setSort('opportunityName')">Oportunidad <i class="fa-solid" [class.fa-sort-up]="sortField === 'opportunityName' && sortAscending" [class.fa-sort-down]="sortField === 'opportunityName' && !sortAscending" [class.fa-sort]="sortField !== 'opportunityName'"></i></th>
+          <th (click)="setSort('companyName')">Empresa <i class="fa-solid" [class.fa-sort-up]="sortField === 'companyName' && sortAscending" [class.fa-sort-down]="sortField === 'companyName' && !sortAscending" [class.fa-sort]="sortField !== 'companyName'"></i></th>
+          <th (click)="setSort('estimatedValue')">Valor <i class="fa-solid" [class.fa-sort-up]="sortField === 'estimatedValue' && sortAscending" [class.fa-sort-down]="sortField === 'estimatedValue' && !sortAscending" [class.fa-sort]="sortField !== 'estimatedValue'"></i></th>
+          <th (click)="setSort('stage')">Estado <i class="fa-solid" [class.fa-sort-up]="sortField === 'stage' && sortAscending" [class.fa-sort-down]="sortField === 'stage' && !sortAscending" [class.fa-sort]="sortField !== 'stage'"></i></th>
+          <th (click)="setSort('priority')">Prioridad <i class="fa-solid" [class.fa-sort-up]="sortField === 'priority' && sortAscending" [class.fa-sort-down]="sortField === 'priority' && !sortAscending" [class.fa-sort]="sortField !== 'priority'"></i></th>
+          <th (click)="setSort('probability')">Probabilidad <i class="fa-solid" [class.fa-sort-up]="sortField === 'probability' && sortAscending" [class.fa-sort-down]="sortField === 'probability' && !sortAscending" [class.fa-sort]="sortField !== 'probability'"></i></th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let opp of filteredOpportunities" [routerLink]="['/opportunities/detail', opp.id]">
+          <td class="bold-td">{{ opp.opportunityName }}</td>
+          <td>{{ opp.companyName }}</td>
+          <td class="value-td">${{ opp.estimatedValue | number:'1.0-2' }} {{ opp.currency }}</td>
+          <td>
+            <span class="badge" [ngClass]="getStageClass(opp.stage)">{{ getStageLabel(opp.stage) }}</span>
+          </td>
+          <td>
+            <span class="badge" [ngClass]="getPriorityClass(opp.priority)">{{ opp.priority }}</span>
+          </td>
+          <td>
+            <div class="progress-bar-container">
+              <span class="progress-text">{{ opp.probability }}%</span>
+              <div class="progress-track">
+                <div class="progress-fill" [style.width.%]="opp.probability"></div>
+              </div>
+            </div>
+          </td>
+          <td class="actions-td">
+            <button class="action-btn view-btn" [routerLink]="['/opportunities/detail', opp.id]">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+            <button class="action-btn edit-btn" [routerLink]="['/opportunities/edit', opp.id]" (click)="$event.stopPropagation()">
+              <i class="fa-regular fa-pen-to-square"></i>
+            </button>
+            <button class="action-btn delete-btn" (click)="deleteOpportunity(opp.id!, $event)">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
