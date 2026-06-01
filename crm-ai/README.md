@@ -169,12 +169,6 @@ Asegúrate de tener un servidor PostgreSQL local corriendo en el puerto `5432` c
 
 ---
 
-## 📈 Mejoras y Roadmap Futuro
-
-1. **Autenticación y Autorización (JWT / OAuth2):** Añadir módulos de seguridad con roles de usuario (ej: comercial, supervisor, administrador) en el backend y guards de rutas en el frontend.
-2. **Visualizaciones de Datos Dinámicas (D3.js / Chart.js):** Integrar una librería especializada en visualizaciones interactivas de datos financieros para reemplazar los gráficos nativos de CSS.
-3. **WebSockets para Tiempo Real:** Implementar actualizaciones automáticas (push) cuando múltiples usuarios editen oportunidades en el CRM de forma concurrente, y canalizar el texto del asistente conversacional por flujo de texto continuo (streaming).
-4. **Pruebas Automatizadas Unitarias y de Integración:** Añadir pruebas automatizadas mediante Jest (backend) y Karma/Cypress (frontend) para blindar el flujo comercial y CRUD.
 
 ---
 
